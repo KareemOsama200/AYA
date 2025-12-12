@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة التحكم - مكتبة اية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-tachometer-alt me-2"></i>لوحة التحكم</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('cashier.index') }}" class="btn btn-success">
+            <i class="fas fa-cash-register me-1"></i>الكاشير
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="card stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value">{{ today_income|round(2) }}</div>
+                    <div class="stat-label">الدخل اليومي (ج.م)</div>
+                </div>
+                <div class="stat-icon bg-success">
+                    <i class="fas fa-coins"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="card stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value">{{ today_books_sold }}</div>
+                    <div class="stat-label">الكتب المباعة اليوم</div>
+                </div>
+                <div class="stat-icon bg-primary">
+                    <i class="fas fa-book"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="card stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value">{{ today_invoices_count }}</div>
+                    <div class="stat-label">فواتير اليوم</div>
+                </div>
+                <div class="stat-icon bg-info">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="card stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value">{{ low_stock_books|length }}</div>
+                    <div class="stat-label">كتب ناقصة</div>
+                </div>
+                <div class="stat-icon bg-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if current_user.can_view_reports() %}
+<div class="filter-bar">
+    <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">من تاريخ</label>
+            <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-search me-1"></i>عرض
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="text-center">
+                <div class="stat-value text-success">{{ period_income|round(2) }} ج.م</div>
+                <div class="stat-label">إجمالي المبيعات للفترة</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="text-center">
+                <div class="stat-value text-info">{{ period_profit|round(2) }} ج.م</div>
+                <div class="stat-label">إجمالي الربح للفترة</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="text-center">
+                <div class="stat-value">{{ period_invoices_count }}</div>
+                <div class="stat-label">عدد الفواتير للفترة</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-fire me-2 text-danger"></i>الأكثر مبيعاً</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if most_sold %}
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>اسم الكتاب</th>
+                            <th class="text-center">الكمية المباعة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for name, quantity in most_sold %}
+                        <tr>
+                            <td>{{ name }}</td>
+                            <td class="text-center"><span class="badge bg-success">{{ quantity }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center text-muted py-4">لا توجد مبيعات في هذه الفترة</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-exclamation-circle me-2 text-warning"></i>الكتب الناقصة</h5>
+                <a href="{{ url_for('warehouse.index', stock_filter='low') }}" class="btn btn-sm btn-outline-warning">عرض الكل</a>
+            </div>
+            <div class="card-body p-0">
+                {% if low_stock_books %}
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>اسم الكتاب</th>
+                            <th class="text-center">الكمية المتبقية</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in low_stock_books[:5] %}
+                        <tr class="{% if book.quantity == 0 %}out-of-stock{% else %}low-stock{% endif %}">
+                            <td>{{ book.name }}</td>
+                            <td class="text-center">
+                                <span class="badge {% if book.quantity == 0 %}bg-danger{% else %}bg-warning{% endif %}">
+                                    {{ book.quantity }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center text-muted py-4">جميع الكتب متوفرة</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

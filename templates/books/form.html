@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{% if book %}تعديل كتاب{% else %}إضافة كتاب{% endif %} - مكتبة اية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <i class="fas fa-{% if book %}edit{% else %}plus{% endif %} me-2"></i>
+        {% if book %}تعديل كتاب{% else %}إضافة كتاب جديد{% endif %}
+    </h1>
+    <a href="{{ url_for('books.index') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-right me-1"></i>رجوع
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">اسم الكتاب <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" value="{{ book.name if book else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">التصنيف <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="category" value="{{ book.category if book else '' }}" list="categories" required>
+                            <datalist id="categories">
+                                {% for cat in categories %}
+                                <option value="{{ cat }}">
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">الباركود <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="barcode" value="{{ book.barcode if book else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">الكمية</label>
+                            <input type="number" class="form-control" name="quantity" value="{{ book.quantity if book else 0 }}" min="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">سعر الشراء (ج.م)</label>
+                            <input type="number" class="form-control" name="buying_price" value="{{ book.buying_price if book else 0 }}" min="0" step="0.01">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">سعر البيع (ج.م)</label>
+                            <input type="number" class="form-control" name="selling_price" value="{{ book.selling_price if book else 0 }}" min="0" step="0.01">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">حد التنبيه (الكمية)</label>
+                            <input type="number" class="form-control" name="low_stock_threshold" value="{{ book.low_stock_threshold if book else 5 }}" min="0">
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="is_external" name="is_external" {% if book and book.is_external %}checked{% endif %}>
+                                <label class="form-check-label" for="is_external">كتاب خارجي</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i>{% if book %}حفظ التعديلات{% else %}إضافة الكتاب{% endif %}
+                        </button>
+                        <a href="{{ url_for('books.index') }}" class="btn btn-outline-secondary">إلغاء</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

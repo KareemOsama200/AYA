@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}الكتب - مكتبة اية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-book me-2"></i>إدارة الكتب</h1>
+    {% if current_user.can_manage_books() %}
+    <a href="{{ url_for('books.add') }}" class="btn btn-success">
+        <i class="fas fa-plus me-1"></i>إضافة كتاب
+    </a>
+    {% endif %}
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">البحث</label>
+            <div class="search-box">
+                <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="اسم الكتاب أو الباركود...">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">التصنيف</label>
+            <select class="form-select" name="category">
+                <option value="">الكل</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-filter me-1"></i>تصفية
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>اسم الكتاب</th>
+                        <th>التصنيف</th>
+                        <th>الباركود</th>
+                        <th>سعر الشراء</th>
+                        <th>سعر البيع</th>
+                        <th class="text-center">الكمية</th>
+                        <th>النوع</th>
+                        {% if current_user.can_manage_books() %}
+                        <th class="text-center">الإجراءات</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr class="{% if book.quantity == 0 %}out-of-stock{% elif book.is_low_stock() %}low-stock{% endif %}">
+                        <td><strong>{{ book.name }}</strong></td>
+                        <td>{{ book.category }}</td>
+                        <td><code>{{ book.barcode }}</code></td>
+                        <td>{{ book.buying_price }} ج.م</td>
+                        <td>{{ book.selling_price }} ج.م</td>
+                        <td class="text-center">
+                            <span class="badge quantity-badge {% if book.quantity == 0 %}bg-danger{% elif book.is_low_stock() %}bg-warning{% else %}bg-success{% endif %}">
+                                {{ book.quantity }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if book.is_external %}
+                            <span class="badge external-badge">كتاب خارجي</span>
+                            {% else %}
+                            <span class="badge bg-secondary">عادي</span>
+                            {% endif %}
+                        </td>
+                        {% if current_user.can_manage_books() %}
+                        <td class="text-center">
+                            <div class="action-buttons">
+                                <a href="{{ url_for('books.edit', id=book.id) }}" class="btn btn-sm btn-outline-primary" title="تعديل">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ url_for('books.delete', id=book.id) }}" method="POST" class="d-inline" data-confirm="هل أنت متأكد من حذف هذا الكتاب؟">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">لا توجد كتب</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

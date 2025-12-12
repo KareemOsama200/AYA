@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}سجل العمليات - مكتبة اية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-history me-2"></i>سجل العمليات</h1>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>التاريخ والوقت</th>
+                        <th>المستخدم</th>
+                        <th>العملية</th>
+                        <th>النوع</th>
+                        <th>التفاصيل</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td>{{ log.user.full_name if log.user else '-' }}</td>
+                        <td>
+                            {% if log.action == 'create' %}
+                            <span class="badge bg-success">إنشاء</span>
+                            {% elif log.action == 'update' %}
+                            <span class="badge bg-warning">تعديل</span>
+                            {% elif log.action == 'delete' %}
+                            <span class="badge bg-danger">حذف</span>
+                            {% elif log.action == 'login' %}
+                            <span class="badge bg-info">دخول</span>
+                            {% elif log.action == 'logout' %}
+                            <span class="badge bg-secondary">خروج</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ log.action }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.entity_type }}</td>
+                        <td>{{ log.details or '-' }}</td>
+                        <td><code>{{ log.ip_address or '-' }}</code></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">لا توجد سجلات</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

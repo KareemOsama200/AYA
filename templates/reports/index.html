@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}التقارير - مكتبة اية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-chart-bar me-2"></i>التقارير</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('reports.export_excel', start_date=start_date, end_date=end_date) }}" class="btn btn-success">
+            <i class="fas fa-file-excel me-1"></i>تصدير Excel
+        </a>
+        <a href="{{ url_for('reports.export_pdf', start_date=start_date, end_date=end_date) }}" class="btn btn-danger">
+            <i class="fas fa-file-pdf me-1"></i>تصدير PDF
+        </a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">من تاريخ</label>
+            <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">التصنيف</label>
+            <select class="form-select" name="category">
+                <option value="">الكل</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-filter me-1"></i>تصفية
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="text-center">
+                <div class="stat-value text-success">{{ total_sales|round(2) }} ج.م</div>
+                <div class="stat-label">إجمالي المبيعات</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="text-center">
+                <div class="stat-value text-info">{{ total_profit|round(2) }} ج.م</div>
+                <div class="stat-label">إجمالي الربح</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="text-center">
+                <div class="stat-value">{{ total_items }}</div>
+                <div class="stat-label">إجمالي الكتب المباعة</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-tags me-2"></i>المبيعات حسب التصنيف</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if sales_by_category %}
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>التصنيف</th>
+                            <th class="text-center">الكمية</th>
+                            <th>الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category, quantity, total in sales_by_category %}
+                        <tr>
+                            <td>{{ category }}</td>
+                            <td class="text-center">{{ quantity }}</td>
+                            <td>{{ total|round(2) }} ج.م</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center text-muted py-4">لا توجد بيانات</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-fire me-2 text-danger"></i>الأكثر مبيعاً</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if top_books %}
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>الكتاب</th>
+                            <th>التصنيف</th>
+                            <th class="text-center">الكمية</th>
+                            <th>الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for name, category, quantity, total in top_books %}
+                        <tr>
+                            <td>{{ name }}</td>
+                            <td>{{ category }}</td>
+                            <td class="text-center">{{ quantity }}</td>
+                            <td>{{ total|round(2) }} ج.م</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center text-muted py-4">لا توجد بيانات</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-file-invoice me-2"></i>الفواتير</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>رقم الفاتورة</th>
+                        <th>التاريخ</th>
+                        <th>الكاشير</th>
+                        <th>عدد الكتب</th>
+                        <th>المجموع</th>
+                        <th>الربح</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in invoices %}
+                    <tr>
+                        <td><a href="{{ url_for('invoices.view', id=invoice.id) }}">{{ invoice.invoice_number }}</a></td>
+                        <td>{{ invoice.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ invoice.user.full_name if invoice.user else '-' }}</td>
+                        <td>{{ invoice.items|length }}</td>
+                        <td>{{ invoice.total|round(2) }} ج.م</td>
+                        <td class="text-success">{{ invoice.profit|round(2) }} ج.م</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">لا توجد فواتير</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}فاتورة {{ invoice.invoice_number }} - مكتبة اية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-file-invoice me-2"></i>فاتورة {{ invoice.invoice_number }}</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('invoices.print_invoice', id=invoice.id) }}" target="_blank" class="btn btn-outline-secondary">
+            <i class="fas fa-print me-1"></i>طباعة
+        </a>
+        <a href="{{ url_for('invoices.pdf', id=invoice.id) }}" target="_blank" class="btn btn-outline-danger">
+            <i class="fas fa-file-pdf me-1"></i>PDF
+        </a>
+        <a href="{{ url_for('invoices.index') }}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-right me-1"></i>رجوع
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">تفاصيل الفاتورة</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p><strong>رقم الفاتورة:</strong> {{ invoice.invoice_number }}</p>
+                        <p><strong>التاريخ:</strong> {{ invoice.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>الكاشير:</strong> {{ invoice.user.full_name if invoice.user else '-' }}</p>
+                        <p><strong>العميل:</strong> {{ invoice.customer_name or '-' }}</p>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>اسم الكتاب</th>
+                                <th class="text-center">الكمية</th>
+                                <th>سعر الوحدة</th>
+                                <th>الخصم</th>
+                                <th>الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in invoice.items %}
+                            <tr>
+                                <td>{{ item.book.name if item.book else '-' }}</td>
+                                <td class="text-center">{{ item.quantity }}</td>
+                                <td>{{ item.unit_price }} ج.م</td>
+                                <td>{{ item.discount_amount|round(2) }} ج.م</td>
+                                <td><strong>{{ item.total_after_discount|round(2) }} ج.م</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">ملخص الفاتورة</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>الإجمالي الفرعي:</span>
+                    <strong>{{ invoice.subtotal|round(2) }} ج.م</strong>
+                </div>
+                {% if invoice.global_discount_amount > 0 %}
+                <div class="d-flex justify-content-between mb-2 text-success">
+                    <span>الخصم الكلي:</span>
+                    <strong>-{{ invoice.global_discount_amount|round(2) }} ج.م</strong>
+                </div>
+                {% endif %}
+                {% if invoice.tax_amount > 0 %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span>الضريبة ({{ invoice.tax_rate }}%):</span>
+                    <strong>{{ invoice.tax_amount|round(2) }} ج.م</strong>
+                </div>
+                {% endif %}
+                <hr>
+                <div class="d-flex justify-content-between fs-5">
+                    <span>المجموع النهائي:</span>
+                    <strong class="text-primary">{{ invoice.total|round(2) }} ج.م</strong>
+                </div>
+                {% if current_user.can_view_reports() %}
+                <hr>
+                <div class="d-flex justify-content-between text-muted">
+                    <span>الربح:</span>
+                    <strong>{{ invoice.profit|round(2) }} ج.م</strong>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

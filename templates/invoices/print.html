@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فاتورة {{ invoice.invoice_number }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            padding: 20px;
+            max-width: 800px;
+            margin: auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 2rem;
+            color: #2c3e50;
+        }
+        .info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .info-item {
+            margin-bottom: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: right;
+        }
+        th {
+            background-color: #2c3e50;
+            color: white;
+        }
+        .totals {
+            width: 300px;
+            margin-right: auto;
+        }
+        .totals td {
+            border: none;
+            padding: 5px 10px;
+        }
+        .totals .total-row {
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-top: 2px solid #333;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px dashed #ccc;
+        }
+        @media print {
+            body { padding: 0; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="margin-bottom: 20px; text-align: center;">
+        <button onclick="window.print()" style="padding: 10px 30px; font-size: 1rem; cursor: pointer;">طباعة</button>
+    </div>
+    
+    <div class="header">
+        <h1>مكتبة اية</h1>
+        <p>فاتورة بيع</p>
+    </div>
+    
+    <div class="info">
+        <div>
+            <div class="info-item"><strong>رقم الفاتورة:</strong> {{ invoice.invoice_number }}</div>
+            <div class="info-item"><strong>التاريخ:</strong> {{ invoice.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+        </div>
+        <div>
+            <div class="info-item"><strong>الكاشير:</strong> {{ invoice.user.full_name if invoice.user else '-' }}</div>
+            <div class="info-item"><strong>العميل:</strong> {{ invoice.customer_name or '-' }}</div>
+        </div>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>اسم الكتاب</th>
+                <th>الكمية</th>
+                <th>سعر الوحدة</th>
+                <th>الخصم</th>
+                <th>الإجمالي</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in invoice.items %}
+            <tr>
+                <td>{{ item.book.name if item.book else '-' }}</td>
+                <td style="text-align: center;">{{ item.quantity }}</td>
+                <td>{{ item.unit_price }} ج.م</td>
+                <td>{{ item.discount_amount|round(2) }} ج.م</td>
+                <td>{{ item.total_after_discount|round(2) }} ج.م</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <table class="totals">
+        <tr>
+            <td>الإجمالي الفرعي:</td>
+            <td>{{ invoice.subtotal|round(2) }} ج.م</td>
+        </tr>
+        {% if invoice.global_discount_amount > 0 %}
+        <tr>
+            <td>الخصم:</td>
+            <td>{{ invoice.global_discount_amount|round(2) }} ج.م</td>
+        </tr>
+        {% endif %}
+        {% if invoice.tax_amount > 0 %}
+        <tr>
+            <td>الضريبة:</td>
+            <td>{{ invoice.tax_amount|round(2) }} ج.م</td>
+        </tr>
+        {% endif %}
+        <tr class="total-row">
+            <td>المجموع النهائي:</td>
+            <td>{{ invoice.total|round(2) }} ج.م</td>
+        </tr>
+    </table>
+    
+    <div class="footer">
+        <p>شكراً لزيارتكم مكتبة اية</p>
+    </div>
+</body>
+</html>

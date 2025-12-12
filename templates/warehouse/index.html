@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}المخزون - مكتبة اية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-warehouse me-2"></i>إدارة المخزون</h1>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="text-center">
+                <div class="stat-value">{{ total_books }}</div>
+                <div class="stat-label">إجمالي الكتب</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="text-center">
+                <div class="stat-value">{{ total_quantity }}</div>
+                <div class="stat-label">إجمالي المخزون</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="text-center">
+                <div class="stat-value text-warning">{{ low_stock_count }}</div>
+                <div class="stat-label">كتب ناقصة</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="text-center">
+                <div class="stat-value text-danger">{{ out_of_stock_count }}</div>
+                <div class="stat-label">غير متوفر</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">البحث</label>
+            <div class="search-box">
+                <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="اسم الكتاب أو الباركود...">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">التصنيف</label>
+            <select class="form-select" name="category">
+                <option value="">الكل</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">حالة المخزون</label>
+            <select class="form-select" name="stock_filter">
+                <option value="">الكل</option>
+                <option value="low" {% if stock_filter == 'low' %}selected{% endif %}>ناقص</option>
+                <option value="out" {% if stock_filter == 'out' %}selected{% endif %}>غير متوفر</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-filter me-1"></i>تصفية
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>اسم الكتاب</th>
+                        <th>التصنيف</th>
+                        <th>الباركود</th>
+                        <th class="text-center">الكمية الحالية</th>
+                        <th class="text-center">حد التنبيه</th>
+                        <th class="text-center">الحالة</th>
+                        {% if current_user.can_manage_books() %}
+                        <th class="text-center">تعديل الكمية</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr class="{% if book.quantity == 0 %}out-of-stock{% elif book.is_low_stock() %}low-stock{% endif %}" id="book-row-{{ book.id }}">
+                        <td><strong>{{ book.name }}</strong></td>
+                        <td>{{ book.category }}</td>
+                        <td><code>{{ book.barcode }}</code></td>
+                        <td class="text-center">
+                            <span class="badge quantity-badge {% if book.quantity == 0 %}bg-danger{% elif book.is_low_stock() %}bg-warning{% else %}bg-success{% endif %}" id="qty-badge-{{ book.id }}">
+                                {{ book.quantity }}
+                            </span>
+                        </td>
+                        <td class="text-center">{{ book.low_stock_threshold }}</td>
+                        <td class="text-center">
+                            {% if book.quantity == 0 %}
+                            <span class="badge bg-danger">غير متوفر</span>
+                            {% elif book.is_low_stock() %}
+                            <span class="badge bg-warning">ناقص</span>
+                            {% else %}
+                            <span class="badge bg-success">متوفر</span>
+                            {% endif %}
+                        </td>
+                        {% if current_user.can_manage_books() %}
+                        <td class="text-center">
+                            <div class="input-group input-group-sm justify-content-center" style="max-width: 150px; margin: auto;">
+                                <input type="number" class="form-control text-center" id="qty-input-{{ book.id }}" value="{{ book.quantity }}" min="0">
+                                <button class="btn btn-outline-primary" onclick="updateStock({{ book.id }})">
+                                    <i class="fas fa-save"></i>
+                                </button>
+                            </div>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">لا توجد كتب</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateStock(bookId) {
+    const quantity = parseInt(document.getElementById('qty-input-' + bookId).value) || 0;
+    
+    fetch('/api/warehouse/update-stock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ book_id: bookId, quantity: quantity })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            const badge = document.getElementById('qty-badge-' + bookId);
+            badge.textContent = quantity;
+            badge.className = 'badge quantity-badge ' + (quantity === 0 ? 'bg-danger' : (data.is_low_stock ? 'bg-warning' : 'bg-success'));
+            
+            const row = document.getElementById('book-row-' + bookId);
+            row.className = quantity === 0 ? 'out-of-stock' : (data.is_low_stock ? 'low-stock' : '');
+            
+            showAlert('تم تحديث الكمية بنجاح', 'success');
+        } else {
+            showAlert(data.message, 'danger');
+        }
+    });
+}
+</script>
+{% endblock %}

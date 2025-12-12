@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{% if user %}تعديل مستخدم{% else %}إضافة مستخدم{% endif %} - مكتبة اية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <i class="fas fa-{% if user %}user-edit{% else %}user-plus{% endif %} me-2"></i>
+        {% if user %}تعديل مستخدم{% else %}إضافة مستخدم جديد{% endif %}
+    </h1>
+    <a href="{{ url_for('users.index') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-right me-1"></i>رجوع
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">الاسم الكامل <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="full_name" value="{{ user.full_name if user else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">اسم المستخدم <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="username" value="{{ user.username if user else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">البريد الإلكتروني <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" name="email" value="{{ user.email if user else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">كلمة المرور {% if not user %}<span class="text-danger">*</span>{% endif %}</label>
+                        <input type="password" class="form-control" name="password" {% if not user %}required{% endif %}>
+                        {% if user %}
+                        <small class="text-muted">اتركها فارغة إذا لم ترد تغييرها</small>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">الصلاحية</label>
+                        <select class="form-select" name="role">
+                            <option value="employee" {% if user and user.role == 'employee' %}selected{% endif %}>موظف</option>
+                            <option value="admin" {% if user and user.role == 'admin' %}selected{% endif %}>مدير</option>
+                            {% if current_user.is_super_admin() %}
+                            <option value="super_admin" {% if user and user.role == 'super_admin' %}selected{% endif %}>مدير عام</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    {% if user %}
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="is_active" name="is_active" {% if user.is_active %}checked{% endif %}>
+                            <label class="form-check-label" for="is_active">حساب نشط</label>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i>{% if user %}حفظ التعديلات{% else %}إضافة المستخدم{% endif %}
+                        </button>
+                        <a href="{{ url_for('users.index') }}" class="btn btn-outline-secondary">إلغاء</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}الفواتير - مكتبة اية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-file-invoice me-2"></i>الفواتير</h1>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">البحث</label>
+            <div class="search-box">
+                <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="رقم الفاتورة أو اسم العميل...">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">من تاريخ</label>
+            <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-filter me-1"></i>تصفية
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>رقم الفاتورة</th>
+                        <th>التاريخ</th>
+                        <th>العميل</th>
+                        <th>الكاشير</th>
+                        <th>عدد الكتب</th>
+                        <th>المجموع</th>
+                        <th class="text-center">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in invoices %}
+                    <tr>
+                        <td><strong>{{ invoice.invoice_number }}</strong></td>
+                        <td>{{ invoice.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ invoice.customer_name or '-' }}</td>
+                        <td>{{ invoice.user.full_name if invoice.user else '-' }}</td>
+                        <td>{{ invoice.items|length }}</td>
+                        <td><span class="badge bg-success">{{ invoice.total|round(2) }} ج.م</span></td>
+                        <td class="text-center">
+                            <div class="action-buttons">
+                                <a href="{{ url_for('invoices.view', id=invoice.id) }}" class="btn btn-sm btn-outline-primary" title="عرض">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ url_for('invoices.print_invoice', id=invoice.id) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="طباعة">
+                                    <i class="fas fa-print"></i>
+                                </a>
+                                <a href="{{ url_for('invoices.pdf', id=invoice.id) }}" target="_blank" class="btn btn-sm btn-outline-danger" title="PDF">
+                                    <i class="fas fa-file-pdf"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">لا توجد فواتير</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

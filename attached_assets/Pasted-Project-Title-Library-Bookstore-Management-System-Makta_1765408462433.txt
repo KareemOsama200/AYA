@@ -1,0 +1,181 @@
+Project Title: Library / Bookstore Management System — مكتبة اية (Maktabat Aya)
+
+High-level instruction:
+Build a complete, production-ready library/bookstore management system using Python. The application must be deployable to PythonAnywhere (provide exact deployment steps). The user interface must be in Arabic (RTL) and the primary admin user is the owner. Deliver full source code, database schema, sample data, and clear deployment / setup instructions.
+
+Requirements (must follow exactly)
+1) Core functionality
+
+System name should appear as "مكتبة اية" in header, invoices, and PDF exports.
+
+Manage books & products with fields:
+
+اسم الكتاب (Arabic name)
+
+category / التصنيف
+
+barcode (string) — support barcode scanner input
+
+buying price (سعر الشراء)
+
+selling price (سعر البيع)
+
+quantity in stock (الكمية)
+
+external book flag (كتاب خارجي) — boolean
+
+CRUD for products (create / read / update / delete).
+
+Warehouse / stock view showing current quantities and low-stock alerts.
+
+2) Cashier & Invoicing (الكاشير)
+
+Fast cashier page optimized for barcode scanner input (auto-focus field).
+
+Build invoice with:
+
+رقم الفاتورة (auto increment)
+
+اسم المكتبة: مكتبة اية
+
+التاريخ والوقت
+
+جدول العناصر: اسم الكتاب، السعر قبل الخصم، نسبة الخصم (%)، قيمة الخصم، السعر بعد الخصم، الكمية
+
+إجمالي قبل و بعد الخصم، الضريبة إن وُجدت، وصافي الدفع
+
+Discounts:
+
+Apply discount to a single item (٪ or fixed amount)
+
+Apply global discount to the entire invoice (٪ or fixed amount)
+
+Save invoices to DB and print / export as PDF with Arabic layout.
+
+Generate and store invoice numbers; support search by invoice number, date, or customer name (optional).
+
+3) Users & Permissions
+
+Super Admin (owner) — full control. Make initial account super admin in sample data.
+
+Ability to create:
+
+Admin accounts (full management)
+
+Employee accounts (limited: cashier + view products only)
+
+Authentication and session management.
+
+Audit log for sales and user actions (who made the sale, when).
+
+4) Admin Dashboard (لوحة تحكم)
+
+Show at-a-glance metrics for admin:
+
+Total books sold today (عدد الكتب المباعة اليوم)
+
+Total income today (الدخل اليومي)
+
+Most sold books (الأكثر مبيعاً)
+
+Low-stock products (الكتب الناقصة)
+
+Total invoices (إجمالي الفواتير)
+
+Ability to select date range for reports
+
+Export daily/period reports as Excel or PDF
+
+5) Search & Filters
+
+Search books by: اسم الكتاب, التصنيف, barcode.
+
+Filter reports by date range, category, or book.
+
+6) Technical Stack & Quality
+
+Backend: Python — use Flask or Django (choose the best for easy deployment on PythonAnywhere) and justify the choice in a short README.
+
+Database: SQLite for local/demo or MySQL (or MariaDB) if recommended for PythonAnywhere; include migration scripts.
+
+Frontend: Responsive web UI, fully in Arabic with RTL support.
+
+Barcode scanner friendly (scanners act like keyboard input).
+
+Real-time stock update on sale.
+
+Clean, maintainable code with comments and sensible project structure.
+
+Tests: include basic unit/integration tests for core flows (adding product, making sale, applying discount).
+
+Security: basic protections (password hashing, input validation).
+
+7) Deployment (must include)
+
+Step-by-step instructions to deploy on PythonAnywhere:
+
+required account type (free vs paid) and any limitations
+
+installing requirements (requirements.txt)
+
+configuring the web app, virtualenv, static files, and DB
+
+setting up scheduled tasks (if needed) and file permissions
+
+Provide exact commands and config files (e.g., WSGI entry, settings for production).
+
+Provide environment variable usage for secrets and database config.
+
+8) Deliverables (exact)
+
+Full source code (backend + frontend) in a Git repo structure.
+
+README in Arabic and English explaining installation, running locally, and deploying to PythonAnywhere.
+
+Database schema / migration files and sample data (at least 10 sample books including some marked as "كتاب خارجي").
+
+One sample super-admin account (username + password) and one sample employee account.
+
+Exportable sample invoice PDF and sample daily report Excel.
+
+Automated tests and instructions to run them.
+
+Short video or GIF (optional) showing cashier flow (if easy to add).
+
+Clear notes on any third-party libraries used and their licenses.
+
+Extra (nice-to-have, but include if possible)
+
+Profit calculation per invoice (سعر البيع - سعر الشراء) and total profit report.
+
+Dark mode toggle.
+
+Multi-language support starter (Arabic default).
+
+Notifications for low-stock via dashboard.
+
+POS-style keyboard shortcuts for speed.
+
+Important Constraints
+
+Use Python — do not submit Node.js or PHP projects.
+
+UI must be Arabic (RTL) and suitable for Egyptian users.
+
+Final project must be deployable to PythonAnywhere with exact steps.
+
+Keep everything runnable with minimal configuration.
+
+Acceptance Criteria (how I will judge deliverable)
+
+I can run the system locally following README steps.
+
+I can deploy it to PythonAnywhere following provided steps and log into the admin.
+
+I can add books, perform cashier sales via barcode, apply discounts, and export an invoice PDF.
+
+Admin dashboard shows today’s sales and low-stock correctly.
+
+Code is in a clean repo structure and includes sample data.
+
+End of prompt.
